@@ -1,0 +1,17 @@
+{
+  "name": "inventory-checker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base=./",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "jsdom": "29.1.1",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

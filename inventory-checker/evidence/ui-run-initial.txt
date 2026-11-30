@@ -1,0 +1,13 @@
+UI run: initial
+T1 PEN "10" expected [APPROVED] observed Approved | [APPROVED] | Approved. 90 will remain. => PASS
+T2 PEN "50" expected [APPROVED] observed Approved | [APPROVED] | Approved. 50 will remain. => PASS
+T3 PEN "51" expected [INVALID_QUANTITY] observed Rejected | [INVALID_QUANTITY] | Quantity must be between 1 and 50. => PASS
+T4 NOTE "5" expected [APPROVED] observed Approved | [APPROVED] | Approved. 10 will remain. => PASS
+T5 NOTE "6" expected [APPROVED_LOW_STOCK] observed Approved | [APPROVED_LOW_STOCK] | Approved. 9 will remain - below the reorder level of 10. => PASS
+T6 NOTE "16" expected [INSUFFICIENT_STOCK] observed Rejected | [INSUFFICIENT_STOCK] | Only 15 in stock. => PASS
+T7 MARK "1" expected [OUT_OF_STOCK] observed Rejected | [OUT_OF_STOCK] | Whiteboard marker is out of stock. => PASS
+T8 FILM "1" expected [DISCONTINUED] observed Rejected | [DISCONTINUED] | Overhead film is discontinued and cannot be issued. => PASS
+T9 PEN "abc" expected [INVALID_INPUT] observed Rejected | [INVALID_INPUT] | Choose an item and enter the quantity as a whole number. => PASS
+T10 PEN "0" expected [INVALID_QUANTITY] observed Rejected | [INVALID_QUANTITY] | Quantity must be between 1 and 50. => PASS
+T11 three checks: identical; stock table unchanged: true => PASS
+mobile 375px horizontal scroll: false

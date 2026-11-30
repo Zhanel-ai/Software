@@ -1,0 +1,19 @@
+### Direct probes (initial version, commit 4ed812d)
+F3 toString -> {"approved":false,"code":"DISCONTINUED","message":"toString is discontinued and cannot be issued."}
+F3 constructor -> {"approved":false,"code":"DISCONTINUED","message":"Object is discontinued and cannot be issued."}
+F3 __proto__ -> {"approved":false,"code":"DISCONTINUED","message":"undefined is discontinued and cannot be issued."}
+F8 item without stock -> {"approved":true,"code":"APPROVED","message":"Approved. NaN will remain."}
+F8 item without reorder -> {"approved":true,"code":"APPROVED","message":"Approved. 0 will remain."}
+
+### Mutation checks (scratch copy): does npm test notice?
+M1 remove 6-digit limit:
+    Tests  11 passed (11)
+M2 remove unknown-item guard:
+    Tests  11 passed (11)
+M3 swap Approved/Rejected text in the UI:
+    Tests  11 passed (11)
+
+### Browser probes (initial version)
+F1 after switching to MARK without checking: visible = true | shows Approved - Approved. 90 will remain.
+F2 typed 5 spaces + "25": field holds "     2" -> [APPROVED] Approved. 98 will remain.
+F2 typed 7 digits: field holds "123456" -> [INVALID_QUANTITY]

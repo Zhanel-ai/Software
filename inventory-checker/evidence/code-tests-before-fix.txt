@@ -1,0 +1,97 @@
+
+ RUN  v5.1.2 <repo>/code-based
+
+ ❯ tests/regression.test.js (16 tests | 3 failed) 17ms
+   ❯ F3 unknown item codes (5)
+     × "toString" is INVALID_INPUT 8ms
+     × "constructor" is INVALID_INPUT 1ms
+     × "__proto__" is INVALID_INPUT 1ms
+ ❯ tests/ui.test.js (4 tests | 3 failed) 132ms
+   ❯ user interface (4)
+     × F1: changing the item hides the previous result 25ms
+     × F1: editing the quantity hides the previous result 8ms
+     × F2: the field does not cut off typed or pasted text 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/regression.test.js > F3 unknown item codes > "toString" is INVALID_INPUT
+ FAIL  tests/regression.test.js > F3 unknown item codes > "constructor" is INVALID_INPUT
+ FAIL  tests/regression.test.js > F3 unknown item codes > "__proto__" is INVALID_INPUT
+AssertionError: expected 'DISCONTINUED' to be 'INVALID_INPUT' // Object.is equality
+
+Expected: "INVALID_INPUT"
+Received: "DISCONTINUED"
+
+ ❯ tests/regression.test.js:9:68
+      7| describe('F3 unknown item codes', () => {
+      8|   for (const item of ['XYZ', '', 'toString', 'constructor', '__proto__…
+      9|     it(`"${item}" is INVALID_INPUT`, () => expect(code(item, '1')).toB…
+       |                                                                    ^
+     10|   }
+     11| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/ui.test.js > user interface > F1: changing the item hides the previous result
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/ui.test.js:36:33
+     34|     check('PEN', '10')
+     35|     type('#item', 'MARK', 'change')
+     36|     expect($('#result').hidden).toBe(true)
+       |                                 ^
+     37|   })
+     38|   it('F1: editing the quantity hides the previous result', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/ui.test.js > user interface > F1: editing the quantity hides the previous result
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/ui.test.js:41:33
+     39|     check('PEN', '10')
+     40|     type('#quantity', '60', 'input')
+     41|     expect($('#result').hidden).toBe(true)
+       |                                 ^
+     42|   })
+     43|   it('F2: the field does not cut off typed or pasted text', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/ui.test.js > user interface > F2: the field does not cut off typed or pasted text
+AssertionError: expected '6' to be null
+
+- Expected:
+null
+
++ Received:
+"6"
+
+ ❯ tests/ui.test.js:44:54
+     42|   })
+     43|   it('F2: the field does not cut off typed or pasted text', () => {
+     44|     expect($('#quantity').getAttribute('maxlength')).toBeNull()
+       |                                                      ^
+     45|   })
+     46| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  6 failed | 25 passed (31)
+   Start at  22:24:04
+   Duration  3.66s (environment 89%, tests 5%, transform 3%, import 2%, worker 1%)
+

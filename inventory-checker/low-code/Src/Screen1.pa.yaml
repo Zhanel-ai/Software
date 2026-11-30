@@ -1,0 +1,84 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  Screen1:
+    Properties:
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+    Children:
+      - Label1:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Font: =Font.'Open Sans'
+            Height: =300
+            Text: |-
+              ="Inventory Checker - fictional data, nothing is changed" & Char(10) & Concat(nfItems, Code & " - " & Name & ": stock " & Stock & ", reorder " & Reorder & If(Active, "", ", discontinued") & Char(10))
+            X: =40
+            Y: =10
+      - Button1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorFade(Self.Fill, -15%)
+            Color: =RGBA(255, 255, 255, 1)
+            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+            Fill: =RGBA(56, 96, 178, 1)
+            Font: =Font.'Open Sans'
+            HoverBorderColor: =ColorFade(Self.BorderColor, 20%)
+            HoverColor: =RGBA(255, 255, 255, 1)
+            HoverFill: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+            OnSelect: |-
+              =UpdateContext({locItem: Dropdown1.Selected.Code, locRaw: TextInput1.Text}); UpdateContext({locText: TrimEnds(locRaw), locRec: LookUp(nfItems, Code = locItem)}); UpdateContext({locValid: !IsBlank(locRec) && IsMatch(locText, "\d{1,6}")}); UpdateContext({locQty: If(locValid, Value(locText), 0)}); UpdateContext({locCode: If(!locValid, "INVALID_INPUT", !locRec.Active, "DISCONTINUED", locQty < 1 || locQty > 50, "INVALID_QUANTITY", locRec.Stock = 0, "OUT_OF_STOCK", locQty > locRec.Stock, "INSUFFICIENT_STOCK", locRec.Stock - locQty < locRec.Reorder, "APPROVED_LOW_STOCK", "APPROVED")})
+            PressedBorderColor: =Self.Fill
+            PressedColor: =Self.Fill
+            PressedFill: =Self.Color
+            Text: ="Check request"
+            Width: =560
+            X: =40
+            Y: =530
+      - TextInput1:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Quantity"
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Default: =
+            Font: =Font.'Open Sans'
+            HintText: ="Quantity (1-50)"
+            HoverBorderColor: =RGBA(0, 18, 107, 1)
+            HoverFill: =RGBA(186, 202, 226, 1)
+            X: =40
+            Y: =430
+      - Dropdown1:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            AccessibleLabel: ="Item"
+            BorderColor: =RGBA(0, 18, 107, 1)
+            ChevronBackground: =RGBA(56, 96, 178, 1)
+            ChevronFill: =RGBA(255, 255, 255, 1)
+            ChevronHoverBackground: =ColorFade(RGBA(56, 96, 178, 1), -20%)
+            ChevronHoverFill: =RGBA(255, 255, 255, 1)
+            Font: =Font.'Open Sans'
+            HoverFill: =RGBA(186, 202, 226, 1)
+            Items: =nfItems.Code
+            Items.Value: =Code
+            PressedColor: =RGBA(255, 255, 255, 1)
+            PressedFill: =RGBA(0, 18, 107, 1)
+            SelectionColor: =RGBA(255, 255, 255, 1)
+            SelectionFill: =RGBA(56, 96, 178, 1)
+            X: =40
+            Y: =330
+      - Label2:
+          Control: Label@2.5.1
+          Properties:
+            BorderColor: =RGBA(0, 18, 107, 1)
+            Font: =Font.'Open Sans'
+            Height: =260
+            Text: =If(StartsWith(locCode, "APPROVED"), "Approved", "Rejected") & " [" & locCode & "]" & Char(10) & Switch(locCode, "INVALID_INPUT", "Choose an item and enter the quantity as a whole number.", "DISCONTINUED", locRec.Name & " is discontinued and cannot be issued.", "INVALID_QUANTITY", "Quantity must be between 1 and 50.", "OUT_OF_STOCK", locRec.Name & " is out of stock.", "INSUFFICIENT_STOCK", "Only " & locRec.Stock & " in stock.", "APPROVED_LOW_STOCK", "Approved. " & (locRec.Stock - locQty) & " will remain - below the reorder level of " & locRec.Reorder & ".", "APPROVED", "Approved. " & (locRec.Stock - locQty) & " will remain.")
+            Visible: =!IsBlank(locCode) && locItem = Dropdown1.Selected.Code && locRaw = TextInput1.Text
+            X: =40
+            Y: =630

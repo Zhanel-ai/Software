@@ -1,0 +1,74 @@
+Independent AI reviewer: Claude Code read-only Explore subagent, 2026-11-29. It ran no code.
+
+=== PROMPT ===
+Agentic code review, READ-ONLY. Do NOT modify any file, do not install packages, do not commit, no network. Review the small web app in
+<repo>
+(docs/CONTRACT.md is the specification; code is in code-based/, ignore node_modules and dist). Fictional data only.
+Review five areas: correctness, security, maintainability, testing, failure handling. Propose 7 to 9 candidate findings. For each: ID, area, file and line/function, what is wrong and the consequence, a concrete way to verify it (input or command), severity, and your confidence. Include weaker/speculative ones but label them. Do not claim to have run anything you did not run, and do not invent test results. Return plain text.
+
+=== RAW OUTPUT (unedited) ===
+READ-ONLY REVIEW: Inventory Checker
+
+Method: I read docs/CONTRACT.md, index.html, main.js, package.json, src/*.js, style.css, tests/contract.test.js and .gitignore. I ran no app code, tests or build; I only listed and printed files. Every "expected" result below comes from reading the code and needs confirming. I ignored node_modules and dist and did not review package-lock.json content.
+Paths are relative to <repo>.
+
+Overall: by reading, rules.js follows the contract's decision order and messages, and I traced no wrong outcome for T1-T11.
+
+F1. Correctness / failure handling: stale result stays on screen
+- Where: code-based/main.js:32-41 (submit handler is the only listener); markup at lines 19-28.
+- Problem: the result box is never cleared when the item or quantity changes, and the message does not name the item or quantity. After "Approved. 90 will remain." for PEN 10, switching to MARK leaves the green Approved box next to the new selection. The storekeeper could promise stock that is not there, which is the problem the contract sets out to prevent.
+- Verify: select PEN, enter 10, press Check, then select MARK or type 60 without pressing Check.
+- Severity: Medium. Confidence: High on the behavior; Medium that it counts as a defect, since the contract does not require clearing.
+
+F2. Correctness: maxlength="6" can silently change pasted input
+- Where: code-based/main.js:22, interacting with the trim() in code-based/src/validation.js:4.
+- Problem: the browser truncates pasted or typed text to 6 characters before validation. Pasting "     25" (five leading spaces) should leave "     2", which trims to "2" and is approved. "0000051" should become "000005" and be approved as 5. A 7-digit number is cut to 6 digits instead of being reported as INVALID_INPUT.
+- Verify: copy "     25", paste into Quantity for PEN, press Check. Expected from reading: "98 will remain". Must be a real paste or keystrokes, because setting .value from script bypasses maxlength.
+- Severity: Low (contrived input). Confidence: Medium.
+
+F3. Correctness / robustness: inherited object keys pass the "unknown item" check
+- Where: code-based/src/validation.js:3-5, parseRequest (`items[code]`, `!item`).
+- Problem: contract row 1 says an unknown item gives INVALID_INPUT. "toString", "constructor" or "__proto__" resolve to prototype members, which are truthy; `!item.active` is then true, so the answer is DISCONTINUED ("toString is discontinued...", or "undefined is discontinued..." for __proto__).
+- Verify: checkRequest('toString','1') and checkRequest('__proto__','1'). Expected: DISCONTINUED instead of INVALID_INPUT. Fix idea: Object.hasOwn(items, code).
+- Severity: Low (the select only offers valid codes; needs DOM editing or a direct call). Confidence: High.
+
+F4. Testing: contract rules that the tests do not pin down
+- Where: code-based/tests/contract.test.js:6-33.
+- Problem: only T1-T11 are covered. Nothing tests empty, decimal ("1.5"), negative, 7-digit, padded input, quantity 1, an unknown item, or precedence between rules (FILM with 51 or "abc", MARK with 51). By reading, these changes would still pass every test: regex /^\d{1,6}$/ to /^\d+$/; moving the discontinued check below the range check; dropping `!item ||` from validation.js. AC4 (empty, decimal) is therefore only partly verified. T11 checks only PEN and compares messages, not code.
+- Verify: apply one of those mutations in a scratch copy and run `npm test`; expected still green. Not run.
+- Severity: Medium. Confidence: High.
+
+F5. Testing: the user interface has no tests
+- Where: code-based/main.js (whole file); the test file imports only rules.js and data.js.
+- Problem: AC6 (decision, code and message shown) and the wiring of select and input to the result are unverified. Swapping the Approved/Rejected text at line 38, or breaking an element id, would not fail any test.
+- Verify: make that swap in a scratch copy and run `npm test`; expected still green. Not run.
+- Severity: Low to Medium. Confidence: High.
+
+F6. Failure handling: no fallback when checking or loading fails (speculative)
+- Where: code-based/main.js:32-41; code-based/index.html:8-10.
+- Problem: if checkRequest throws, nothing catches it and the previous result, possibly "Approved", stays visible. If the script fails to load (for example, dist/index.html opened over file:// with a module script), the page is blank with no <noscript> or error text. With the current fixed data I found no input from the UI that makes checkRequest throw.
+- Verify: in a scratch copy, make checkRequest throw on the second call and submit twice; or run the build and open dist/index.html directly.
+- Severity: Low. Confidence: Low that this matters in practice.
+
+F7. Security (latent, speculative): unescaped data interpolated into innerHTML
+- Where: code-based/main.js:6-29 (`options`, `rows`, `innerHTML`).
+- Problem: code and item.name go into HTML and an attribute without escaping. The data is hard-coded, so there is no exploit today; it becomes XSS if items ever come from a file, API or user. The result area correctly uses textContent. I found no secrets or network calls in the source I read.
+- Verify: in a scratch copy set a name to `<img src=x onerror=alert(1)>` and load the page.
+- Severity: Low / informational. Confidence: High on the pattern, Low on real risk.
+
+F8. Maintainability / correctness: item data is not validated or frozen
+- Where: code-based/src/data.js:2-7; code-based/src/rules.js:13-21.
+- Problem: a mistyped or missing field fails quietly. Missing `reorder` makes `remaining < undefined` false, so no low-stock warning. A missing `stock` skips both stock checks and approves with "NaN will remain". "Never changes the stock" rests on convention only (no Object.freeze).
+- Verify: checkRequest('X','1',{X:{name:'x',active:true}}). Expected: APPROVED, "NaN will remain".
+- Severity: Low (data is fixed). Confidence: High on behavior, Low on priority.
+
+F9. Maintainability: the input limit is duplicated, and there are no run instructions (minor)
+- Where: code-based/main.js:22 (maxlength="6") and code-based/src/validation.js:5 (\d{1,6}); no README among the files listed outside node_modules and dist.
+- Problem: the 6-digit limit can drift between the two places. A newcomer has no stated Node version or run/test steps (package.json has scripts but no "engines").
+- Verify: inspect those lines and the file listing.
+- Severity: Low. Confidence: High on the facts, Low on importance.
+
+Suggested order: F1, F4, F3, F2; the rest are minor or speculative.
+
+Not assessed: dependency vulnerabilities or whether the pinned versions resolve (no network or install), whether dist matches the source, browser behavior, accessibility with a screen reader, and the Power Apps implementation (not in code-based/).
+

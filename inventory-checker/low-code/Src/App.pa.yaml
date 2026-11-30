@@ -1,0 +1,13 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+App:
+  Properties:
+    Formulas: |-
+      =nfItems = Table({Code: "PEN", Name: "Blue pen", Stock: 100, Reorder: 20, Active: true}, {Code: "NOTE", Name: "Notebook A5", Stock: 15, Reorder: 10, Active: true}, {Code: "MARK", Name: "Whiteboard marker", Stock: 0, Reorder: 5, Active: true}, {Code: "FILM", Name: "Overhead film", Stock: 40, Reorder: 5, Active: false});
+    Theme: =PowerAppsTheme

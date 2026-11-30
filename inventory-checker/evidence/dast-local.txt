@@ -1,0 +1,17 @@
+DAST against http://localhost:5501/
+img onerror payload -> [INVALID_INPUT] | injected elements: 0
+script payload -> [INVALID_INPUT] | injected elements: 0
+formula-like payload -> [INVALID_INPUT] | injected elements: 0
+very long input (100000 chars) -> [INVALID_INPUT] | injected elements: 0
+full-width digits -> [INVALID_INPUT] | injected elements: 0
+tampered item value "XYZ" -> [INVALID_INPUT] | injected elements: 0
+tampered item value "__proto__" -> [INVALID_INPUT] | injected elements: 0
+tampered item value "\"><img src=x onerror=alert(1)>" -> [INVALID_INPUT] | injected elements: 0
+payload in URL -> result hidden: true
+alert dialogs: 0 | page errors: 0 | requests to other origins: 0
+localStorage entries: 0 | cookies: 0
+header content-security-policy: (not set)
+header x-frame-options: (not set)
+header x-content-type-options: (not set)
+header strict-transport-security: (not set)
+header access-control-allow-origin: (not set)

@@ -1,0 +1,16 @@
+SAST 2026-11-29 22:43:30: ESLint with eslint-plugin-security and eslint-plugin-no-unsanitized on main.js and src/
++-- eslint-plugin-no-unsanitized@4.1.5
++-- eslint-plugin-security@4.2.1
+`-- eslint@10.16.0
+
+
+
+<scratch>\main.js
+  13:1  error  Unsafe assignment to innerHTML (Variable 'rows' initialized with unsafe value at 9:13)  no-unsanitized/property
+
+<scratch>\src\validation.js
+  4:45  warning  Generic Object Injection Sink  security/detect-object-injection
+
+✖ 2 problems (1 error, 1 warning)
+
+exit done
